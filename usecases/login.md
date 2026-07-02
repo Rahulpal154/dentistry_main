@@ -4,7 +4,7 @@
 - Mockup: <img src="../mock-assets/login-mobile-number-input.png" width=15 height=15 > Mobile Input Mockup: [login-mobile-number-input.png](../mock-assets/login-mobile-number-input.png)
 - Mockup: <img src="../mock-assets/otp-entry-screen.png" width=15 height=15 > OTP Entry Mockup: [otp-entry-screen.png](../mock-assets/otp-entry-screen.png)
 - ◀️ Prior step: [](#)
-- ▶️ Next step: [patient-list-view](#)
+- ▶️ Next step: [Patient List View](./patient-list-view.md)
 
 ## 👥 User roles
 | Role | Description |
