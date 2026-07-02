@@ -1,4 +1,5 @@
 # 📝 Use case - Patient List View
+This use case describes the patient list view. By default, a newly registered patient appears at the top of the list view.
 
 ## 🔗 Related Documents
 - Mockup: <img src="../mock-assets/patient-list-view.png" width=15 height=15 > Patient List View Mockup: [patient-list-view.png](../mock-assets/patient-list-view.png)
