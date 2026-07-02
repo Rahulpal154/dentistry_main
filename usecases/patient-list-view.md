@@ -5,7 +5,7 @@ This use case describes the patient list view. By default, a newly registered pa
 - Mockup: <img src="../mock-assets/patient-list-view.png" width=15 height=15 > Patient List View Mockup: [patient-list-view.png](../mock-assets/patient-list-view.png)
 - 🗂️ Specification: [Specification Link](#)
 - ◀️ Prior step: [Login](./login.md)
-- ▶️ Next step: [](#)
+- ▶️ Next step: [Register New Patient](./register-new-patient.md)
 
 ## 👥 User roles
 | Role | Description |
