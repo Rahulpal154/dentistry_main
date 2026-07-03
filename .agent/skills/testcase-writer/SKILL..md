@@ -4,7 +4,7 @@ description: Creates test-cases for a given feature as workflows as described.
 ---
 
 # Description
-This skill captures the preferred writing style and document structure for test case documents. The skills requires usecase or detailed functional spec document to write a test case document. 
+This skill captures the preferred writing style and document structure for test case documents. The skills requires usecase or detailed functional spec document to write a test case document. The testcase is step by step description of user actions and expected results for a given feature along with data creation step by step to test system integrity. 
 
 ## Document Structure
 ### Section ordering
