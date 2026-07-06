@@ -1,0 +1,74 @@
+meta {
+  name: Get Appointment Stats
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/appointments/stats
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Appointment Stats api Documentation
+  ## GET : {base_url}/backend/api/v1/appointments/stats
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - Returns the count of **Today**, **Upcoming**, and **Done** appointments for all doctors in the logged-in user's active clinics.
+  - Clinic scope is always resolved live from `staff_clinic_map` using the JWT's `staff_id`
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Appointment stats fetched successfully",
+    "data": {
+      "today": 4,
+      "upcoming": 6,
+      "done": 1
+    }
+  }
+  ```
+
+  ## Logic
+  ```
+      EXTRACT staff_id FROM JWT
+
+      FETCH active clinic_ids FROM staff_clinic_map
+        WHERE staff_id = staff_id AND removed_on IS NULL
+
+      FETCH all doctor_ids FROM staff_clinic_map
+        WHERE clinic_id IN (clinic_ids) AND removed_on IS NULL
+
+      SET today_start = start of current server date (00:00:00)
+      SET today_end   = end of current server date   (23:59:59)
+
+      COUNT today =
+          appointments WHERE doctor_id IN (clinic doctors)
+            AND scheduled_start BETWEEN today_start AND today_end
+
+      COUNT upcoming =
+          appointments WHERE doctor_id IN (clinic doctors)
+            AND scheduled_start > today_end
+            AND status != "Cancelled"
+
+      COUNT done =
+          appointments WHERE doctor_id IN (clinic doctors)
+            AND scheduled_start BETWEEN today_start AND today_end
+            AND status = "Completed"
+
+      RETURN 200 Success Response (today, upcoming, done)
+  ```
+}

@@ -1,0 +1,74 @@
+meta {
+  name: Update Procedure
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{base_url}}/backend/api/v1/procedures/{procedure_id}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Crown fitting",
+    "procedure_time": 20
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Procedure Update api Documentation
+  ## PUT : {base_url}/backend/api/v1/procedures/{procedure_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API updates an existing procedure.
+
+  ### Request Body:
+  ```json
+  {
+    "name": "Crown fitting",
+    "procedure_time": 20 // optional — if null, clinic's default_appointment_duration is used
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Procedure updated successfully"
+  }
+  ```
+  #### Procedure Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Procedure not found"
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+  validate the request body, return 400 if invalid
+  look up the procedure by procedure_id, return 404 if not found
+  update the procedure and return 200
+  ```
+}

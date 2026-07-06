@@ -1,0 +1,60 @@
+meta {
+  name: Get Procedure Details
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/procedures/{procedure_id}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Procedure Details api Documentation
+  ## GET : {base_url}/backend/api/v1/procedures/{procedure_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API retrieves details of a specific procedure based on procedure_id.
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Procedure fetched successfully",
+    "data": {
+      "procedure_id": 1,
+      "name": "Crown fitting",
+      "procedure_time": 20 // optional — null means use clinic's default_appointment_duration
+    }
+  }
+  ```
+  #### Procedure Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Procedure not found"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Procedure FROM Database WHERE procedure_id Matches
+
+      IF Procedure Found THEN
+          RETURN 200 Success Response (Procedure Details)
+      ELSE
+          RETURN 404 Error (Procedure Not Found)
+  ```
+}

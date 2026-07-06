@@ -1,0 +1,66 @@
+meta {
+  name: Get Appointment Details
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/appointments/{appointment_id}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Appointment Details api Documentation
+  ## GET : {base_url}/backend/api/v1/appointments/{appointment_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API retrieves details of a specific appointment based on appointment_id.
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Appointment details fetched successfully",
+    "data": {
+      "doctor_id":1,
+      "doctor_name":"Ram",
+      "procedure_id":1,
+      "procedure_name":"Invisalign fitting",
+      "patient_id":1,
+      "patient_name":"Sita",
+      "appointment_date":253252352356,
+      "appointment_status_id": 1,
+      "appointment_status_name": "Completed"
+    }
+  }
+  ```
+  #### Appointment Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Appointment not found"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Appointment FROM Database WHERE appointment_id Matches
+
+      IF Appointment Found THEN
+          RETURN 200 Success Response (Appointment Details)
+      ELSE
+          RETURN 404 Error (Appointment Not Found)
+  ```
+}

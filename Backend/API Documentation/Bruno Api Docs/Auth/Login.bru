@@ -1,0 +1,131 @@
+meta {
+  name: Login
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/backend/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "id_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Login api Documentation
+  ## POST : {base_url}/backend/api/v1/auth/login
+
+  ## Overview
+  OTP generation and verification is handled entirely on the **client side** using the Firebase SDK. The backend never sends or verifies OTPs directly.
+
+  > **Note:** All fields are mandatory unless marked `// optional`.
+
+  ### Description
+  - Verifies the Firebase `idToken` received after the client completes OTP verification.
+  - Returns a JWT for subsequent authenticated requests.
+
+  ### Request body :
+  ```json
+  {
+    "id_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+  }
+  ```
+
+  ### Response body :
+
+  #### Success — First Login (200) :
+  First login is when `staff_credentials.firebase_uid` is NULL (staff exists but has never logged in before).
+  ```json
+  {
+    "status": 1,
+    "message": "Login successful",
+    "data": {
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+      "staff_id": 1,
+      "first_name": "Ram",
+      "last_name": "Sharma",
+      "role_id": 2
+    }
+  }
+  ```
+
+  #### Success — Returning Login (200) :
+  ```json
+  {
+    "status": 1,
+    "message": "Login successful",
+    "data": {
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6...",
+      "staff_id": 1,
+      "first_name": "Ram",
+      "last_name": "Sharma",
+      "role_id": 2,
+      "role_name": "Doctor"
+    }
+  }
+  ```
+
+  #### Unauthorized — Phone Not Registered (403) :
+  Phone number was verified by Firebase but does not belong to any staff member in the system.
+  ```json
+  {
+    "status": 0,
+    "message": "Access denied. Phone number not registered."
+  }
+  ```
+
+  #### Invalid Token (401) :
+  Firebase `idToken` is expired, malformed, or failed verification.
+  ```json
+  {
+    "status": 0,
+    "message": "Invalid or expired token"
+  }
+  ```
+
+  #### Validation Error (400) :
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Login Logic
+  ```
+      VALIDATE id_token is present in request body
+
+      IF Validation Fails THEN
+          RETURN 400 Error
+
+      VERIFY id_token using Firebase Admin SDK
+        → extracts firebase_uid and phone_number
+
+      IF Firebase verification fails THEN
+          RETURN 401 Error (Invalid or expired token)
+
+      FETCH staff FROM staff WHERE phone_number = extracted phone_number
+
+      IF staff NOT found THEN
+          RETURN 403 Error (Phone not registered)
+
+      FETCH staff_credentials WHERE staff_id = staff.staff_id
+
+      IF staff_credentials.firebase_uid IS NULL THEN
+          UPDATE staff_credentials SET firebase_uid = extracted firebase_uid
+          SET is_verified = true
+
+      GENERATE JWT containing { staff_id, role_id }
+
+      RETURN 200 Success Response (token + staff info + is_first_login)
+  ```
+}

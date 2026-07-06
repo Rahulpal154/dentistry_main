@@ -1,0 +1,52 @@
+meta {
+  name: Get Procedure List
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/procedures
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Procedure List api Documentation
+  ## GET : {base_url}/backend/api/v1/procedures
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API retrieves the list of all procedures.
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Procedures fetched successfully",
+    "data": {
+      "procedures": [
+        { "procedure_id": 1, "name": "Crown fitting", "procedure_time": 20 },
+        { "procedure_id": 2, "name": "Braces adjustment", "procedure_time": 30 },
+        { "procedure_id": 3, "name": "Routine checkup", "procedure_time": null }
+      ]
+    }
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH all Procedures FROM Database
+        ORDER BY creation or edited  desc
+      RETURN 200 Success Response (Procedures List)
+  ```
+}

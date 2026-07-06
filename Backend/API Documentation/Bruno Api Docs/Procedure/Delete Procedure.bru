@@ -1,0 +1,57 @@
+meta {
+  name: Delete Procedure
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{base_url}}/backend/api/v1/procedures/{procedure_id}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Procedure Deletion api Documentation
+  ## DELETE : {base_url}/backend/api/v1/procedures/{procedure_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API deletes a procedure based on procedure_id.
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Procedure deleted successfully"
+  }
+  ```
+  #### Procedure Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Procedure not found"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Procedure FROM Database WHERE procedure_id Matches
+
+      IF Procedure Not Found THEN
+          RETURN 404 Error (Procedure Not Found)
+
+      DELETE Procedure FROM Database
+
+      RETURN 200 Success Response
+  ```
+}

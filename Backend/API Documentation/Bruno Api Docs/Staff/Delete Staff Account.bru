@@ -1,0 +1,71 @@
+meta {
+  name: Delete Staff Account
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{base_url}}/backend/api/v1/staff
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Staff Account Deletion api Documentation
+  ## DELETE : {base_url}/backend/api/v1/staff
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - Permanently deletes the logged-in staff member's account and all associated data.
+  - Staff identity is taken from the JWT — no request body needed.
+  - This action is irreversible.
+
+  ### What gets deleted:
+  | Table | Rows removed |
+  |-------|-------------|
+  | `staff_credentials` | Login credentials for this staff |
+  | `staff_clinic_map` | All clinic assignments |
+  | `staff_notes` | All notes created by this staff |
+  | `appointment_status_log` | All status change logs made by this staff |
+  | `appointments` | All appointments where this staff is the doctor |
+  | `staff` | The staff record itself |
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Account deleted successfully"
+  }
+  ```
+  #### Unauthorized (401):
+  ```json
+  {
+    "status": 0,
+    "message": "Invalid or expired token"
+  }
+  ```
+
+  ## Logic
+  ```
+  get staff_id from JWT
+
+  delete staff_credentials where staff_id matches
+  delete staff_clinic_map where staff_id matches
+  delete staff_notes where created_by matches
+  delete appointment_status_log where updated_by matches
+  delete appointments where doctor_id matches
+  delete staff record
+
+  return 200
+  ```
+}

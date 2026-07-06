@@ -1,0 +1,53 @@
+docs {
+  # Dentistry Backend APIs
+
+  This collection mirrors the API docs in `Backend/API Documentation/*.md`.
+
+  ## Conventions
+  - All request/response fields are mandatory unless marked `// optional`. Send `null` when an optional field has no value.
+  - All endpoints except `Auth / Login` require a Bearer token — set the `token` secret variable in the `Local` environment after calling Login.
+  - `base_url` defaults to `http://localhost:4000` in the `Local` environment — update it to match wherever the backend is actually running.
+
+  ## WhatsApp Appointment Notifications (background job, no API endpoint)
+
+  When an appointment is booked, the system sends two WhatsApp reminders to the patient via the Twilio WhatsApp API:
+  - **24 hours before** the appointment
+  - **2 hours before** the appointment
+
+  For patients under 18 (no `phone_number`), the notification is sent to their **emergency contact's phone number** instead.
+
+  ### Schema
+  Two boolean columns on the `appointments` table track whether each reminder has been sent:
+
+  | Column | Type | Default | Purpose |
+  |--------|------|---------|---------|
+  | `notif_24h_sent` | `boolean` | `false` | Marks when the 24-hour reminder has been sent |
+  | `notif_2h_sent` | `boolean` | `false` | Marks when the 2-hour reminder has been sent |
+
+  ### Cron Job (runs every 5 minutes)
+  - **24-hour reminder** — appointments where `notif_24h_sent = false`, `scheduled_start - now <= 24h`, `scheduled_start > now`, status not cancelled/completed.
+  - **2-hour reminder** — appointments where `notif_2h_sent = false`, `scheduled_start - now <= 2h`, `scheduled_start > now`, status not cancelled/completed.
+
+  ### Recipient resolution
+  1. If patient has a `phone_number` → send to patient
+  2. Else if patient has an `emergency_contact_phone_number` → send to emergency contact
+  3. Else → skip (no number available)
+
+  ### Sending
+  For each appointment: resolve recipient → build message from patient/doctor/clinic details → call Twilio WhatsApp API → on success set the relevant `notif_*_sent` flag → write a record to `notification_logs`.
+
+  ### Edge cases
+  | Scenario | Handling |
+  |----------|----------|
+  | Patient is under 18 (no `phone_number`) | Send to `emergency_contact_phone_number` instead |
+  | Patient has no phone number AND no emergency contact | Skip; no notification sent, no log entry created |
+  | Appointment is cancelled before reminder fires | Cron query filters out cancelled/completed statuses |
+  | Appointment is rescheduled after a reminder was sent | Reset `notif_24h_sent` and/or `notif_2h_sent` to `false` when `scheduled_start` changes, so reminders fire again at the new time |
+  | Twilio API returns an error | Flag is NOT set to `true`; appointment stays in the pool and is retried on the next cron tick |
+  | Cron misses a tick (server restart) | No data is lost — flags remain `false` and the cron picks them up on the next run |
+
+  ### Dependencies
+  - **Twilio SDK** — for sending WhatsApp messages via the Twilio WhatsApp Business API
+  - **node-cron** (or equivalent) — for scheduling the recurring job
+  - **notification_logs table** — already in schema; used for audit trail of sent messages
+}

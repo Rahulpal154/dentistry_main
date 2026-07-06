@@ -1,0 +1,68 @@
+meta {
+  name: Delete Note
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{base_url}}/backend/api/v1/notes/{note_id}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Note Deletion api Documentation
+  ## DELETE : {base_url}/backend/api/v1/notes/{note_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API soft-deletes a note by setting `is_deleted = true`.
+  - Only `source = staff` notes can be deleted. System notes cannot be deleted.
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Note deleted successfully"
+  }
+  ```
+  #### Note Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Note not found"
+  }
+  ```
+  #### Not Allowed (400):
+  ```json
+  {
+    "status": 0,
+    "message": "System notes cannot be deleted"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Note FROM Database WHERE note_id Matches AND is_deleted = false
+
+      IF Note Not Found THEN
+          RETURN 404 Error (Note Not Found)
+
+      IF source = system THEN
+          RETURN 400 Error (System notes cannot be deleted)
+
+      SET is_deleted = true, updated_by, updated_on IN Database
+
+      RETURN 200 Success Response
+  ```
+}

@@ -1,0 +1,90 @@
+meta {
+  name: Update Note
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{base_url}}/backend/api/v1/notes/{note_id}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "description": "Updated note content.",
+    "image_url": null,
+    "voice_note_url": null
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Note Update api Documentation
+  ## PUT : {base_url}/backend/api/v1/notes/{note_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API edits an existing staff note.
+  - Only `source = staff` notes can be edited. System notes cannot be edited.
+  - Send only the field relevant to the note's type. Other fields should be null.
+
+  ### Request Body:
+  ```json
+  {
+    "description": "Updated note content.", // optional — send when note_type = text
+    "image_url": "https://storage.example.com/xray-new.jpg", // optional — send when note_type = image
+    "voice_note_url": "https://storage.example.com/audio-new.mp3" // optional — send when note_type = voice
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Note updated successfully"
+  }
+  ```
+  #### Note Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Note not found"
+  }
+  ```
+  #### Not Allowed (400):
+  ```json
+  {
+    "status": 0,
+    "message": "System notes cannot be edited"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Note FROM Database WHERE note_id Matches AND is_deleted = false
+
+      IF Note Not Found THEN
+          RETURN 404 Error (Note Not Found)
+
+      IF source = system THEN
+          RETURN 400 Error (System notes cannot be edited)
+
+      IF note_type = text  THEN UPDATE description
+      IF note_type = image THEN UPDATE image_url
+      IF note_type = voice THEN UPDATE voice_note_url
+
+      UPDATE updated_by, updated_on IN Database
+
+      RETURN 200 Success Response
+  ```
+}

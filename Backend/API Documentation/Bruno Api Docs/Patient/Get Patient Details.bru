@@ -1,0 +1,65 @@
+meta {
+  name: Get Patient Details
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/patients/{patient_id}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Patient Details api Documentation
+  ## GET : {base_url}/backend/api/v1/patients/{patient_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API retrieves details of a specific Patient profile based on patient_id.
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Profile fetched successfully",
+    "data": {
+      "first_name": "John",
+      "last_name": "Doe", //optional
+      "phone_number": "+91212345678", //optional
+      "dob": 1672531200000,
+      "emergency_contact_name": "Ram", //optional
+      "emergency_contact_phone_number": "+91352353252",// optional
+      "emergency_contact_relationship_id": 2,//optional
+      "emergency_contact_relationship_name":"Father"//optional
+    }
+  }
+  ```
+  #### Patient Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Patient not found"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Patient FROM Database WHERE patient_id Matches
+
+      IF Patient Found THEN
+          RETURN 200 Success Response (Patient Details)
+      ELSE
+          RETURN 404 Error (Patient Not Found)
+  ```
+}

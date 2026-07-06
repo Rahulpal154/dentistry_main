@@ -1,0 +1,85 @@
+meta {
+  name: Create Patient
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/backend/api/v1/patients
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "first_name": "John",
+    "last_name": "Doe",
+    "phone_number": "+91212345678",
+    "dob": 1672531200000,
+    "emergency_contact_name": "Ram",
+    "emergency_contact_phone_number": "+91352353252",
+    "emergency_contact_relationship_id": 2
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Patient Creation api Documentation
+  ## POST : {base_url}/backend/api/v1/patients
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API creates a new patient profile.
+
+  ### Request Body:
+  ```json
+  {
+    "first_name": "John",
+    "last_name": "Doe", // optional
+    "phone_number": "+91212345678", // optional if patient age < 18
+    "dob": 1672531200000,
+    "emergency_contact_name": "Ram", // optional
+    "emergency_contact_phone_number": "+91352353252", // optional
+    "emergency_contact_relationship_id": 2 // optional
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (201):
+  ```json
+  {
+    "status": 1,
+    "message": "Patient created successfully",
+    "data": {
+      "patient_id": 101
+    }
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE Request Body
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      INSERT Patient INTO Database
+
+      RETURN 201 Success Response (patient_id)
+  ```
+}

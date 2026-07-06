@@ -1,0 +1,91 @@
+meta {
+  name: Get Clinic Dashboard
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/clinics/{clinic_id}/dashboard
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Clinic Dashboard api Documentation
+  ## GET : {base_url}/backend/api/v1/clinics/{clinic_id}/dashboard
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description
+  - This API returns all data needed to render the dashboard screen for a specific clinic in a single call.
+  - All stats (appointments, cancellations, doctors) are scoped to the given clinic only.
+  - Includes appointment stats for last/next 7 days, cancellation count, daily activity breakdown, and per-doctor breakdown.
+  - Cancelled appointments are excluded from all counts. Cancellations are only tracked separately via `cancellations_last_7_days`.
+
+  ### Response Body
+  #### Success Response (200):
+  ```json
+  {
+      "status": 1,
+      "message": "Dashboard data fetched successfully",
+      "data": {
+          "appointments_last_7_days": {
+              "total_count": 7,
+              "appointments": [
+                  { "date": 1750118400000, "count": 1 },
+                  { "date": 1750204800000, "count": 3 }
+              ],
+              "completed_appointment_count":3
+          },
+          "appointments_next_7_days": {
+              "total_count": 12,
+              "appointments": [
+                  { "date": 1750636800000, "count": 2 },
+                  { "date": 1750723200000, "count": 5 }
+              ]
+          },
+          "cancellations_last_7_days": {
+              "total_count": 2
+          },
+          "by_doctor": [
+              { "doctor_id": 1, "doctor_name": "Amandeep Dhiillon", "appointment_count": 4 },
+              { "doctor_id": 2, "doctor_name": "Surbhi Anand", "appointment_count": 3 }
+          ]
+      }
+  }
+  ```
+  #### Clinic Not Found (404):
+  ```json
+  {
+      "status": 0,
+      "message": "Clinic not found"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Clinic FROM Database WHERE clinic_id Matches
+
+      IF Clinic Not Found THEN
+          RETURN 404 Error (Clinic Not Found)
+
+      SET today        = current server date (start of day)
+      SET last_7_start = today - 6 days  // 7 days inclusive of today
+      SET next_7_end   = today + 6 days  // 7 days inclusive of today
+
+      get non-cancelled appointments for this clinic in the last 7 days, group by date → appointments_last_7_days
+      get non-cancelled appointments for this clinic in the next 7 days, group by date → appointments_next_7_days
+      get count of cancelled appointments in the last 7 days → cancellations_last_7_days
+      get non-cancelled appointment count per doctor in the last 7 days, only doctors in this clinic, sorted by count desc → by_doctor
+
+      RETURN 200 Success Response
+  ```
+}
