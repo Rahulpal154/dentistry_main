@@ -61,7 +61,7 @@ This use case describes the patient list view. By default, a newly registered pa
 ## ⚠️ Special Rules
 1. **Patient Card Content**:
    - Displays patient's **Name** (formatted as **First Name** <space> **Last name**).
-   - Displays patient's **Phone number**. If the patient is a minor, displays the guardian's phone number instead.
+   - Displays patient's **Phone number**. If the patient's age is less than 18, the system displays the **Emergency contact number** (guardian's phone number) instead.
    - Displays last visit information based on past appointments: **"Last visited: [Date]"** (excluding future scheduled appointments).
    - If the patient has no past appointments, displays the registration date: **"Registered on: [Date]"**.
 2. **List View Sorting**:
