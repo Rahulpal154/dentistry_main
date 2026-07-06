@@ -1,0 +1,77 @@
+meta {
+  name: Create Clinic
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/backend/api/v1/clinics
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Toothsome Dental",
+    "map_url": "https://maps.google.com/?q=...",
+    "default_appointment_duration": 30
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Clinic Creation api Documentation
+  ## POST : {base_url}/backend/api/v1/clinics
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API creates a new clinic.
+
+  ### Request Body:
+  ```json
+  {
+    "name": "Toothsome Dental",
+    "map_url": "https://maps.google.com/?q=...", // optional
+    "default_appointment_duration": 30 //optional : by default backend takes 30
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (201):
+  ```json
+  {
+    "status": 1,
+    "message": "Clinic created successfully",
+    "data": {
+      "clinic_id": 1
+    }
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE Request Body
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      INSERT Clinic INTO Database
+
+      RETURN 201 Success Response (clinic_id)
+  ```
+}

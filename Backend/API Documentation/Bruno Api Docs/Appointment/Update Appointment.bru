@@ -1,0 +1,94 @@
+meta {
+  name: Update Appointment
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{base_url}}/backend/api/v1/appointments/{appointment_id}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "doctor_id": 1,
+    "procedure_id": 1,
+    "patient_id": 1,
+    "appointment_date": 1672531200000,
+    "appointment_status_id": 1
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Appointment Update api Documentation
+  ## PUT : {base_url}/backend/api/v1/appointments/{appointment_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API updates an existing appointment.
+
+  ### Request Body:
+  ```json
+  {
+    "doctor_id": 1,
+    "procedure_id": 1,
+    "patient_id": 1,
+    "appointment_date": 1672531200000,
+    "appointment_status_id": 1
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Appointment updated successfully"
+  }
+  ```
+  #### Appointment Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Appointment not found"
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE Request Body
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      FETCH Appointment FROM Database WHERE appointment_id Matches
+
+      IF Appointment Not Found THEN
+          RETURN 404 Error (Appointment Not Found)
+
+      IF appointment_date has changed THEN
+          SET notif_24h_sent = false
+          SET notif_2h_sent = false
+
+      UPDATE Appointment IN Database
+
+      RETURN 200 Success Response
+  ```
+}

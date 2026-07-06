@@ -1,0 +1,96 @@
+meta {
+  name: Update Patient
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{base_url}}/backend/api/v1/patients/{patient_id}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "first_name": "John",
+    "last_name": "Doe",
+    "phone_number": "+91212345678",
+    "dob": 1672531200000,
+    "emergency_contact_name": "Ram",
+    "gender":"male",
+    "emergency_contact_phone_number": "+91352353252",
+    "emergency_contact_relationship_id": 2
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Patient Update api Documentation
+  ## PUT : {base_url}/backend/api/v1/patients/{patient_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API updates an existing patient profile.
+
+  ### Request Body:
+  ```json
+  {
+    "first_name": "John",
+    "last_name": "Doe", // optional
+    "phone_number": "+91212345678", // optional if patient age < 18
+    "dob": 1672531200000,
+    "gender":"male",
+    "emergency_contact_name": "Ram", // optional
+    "emergency_contact_phone_number": "+91352353252", // optional
+    "emergency_contact_relationship_id": 2 // optional
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Patient updated successfully"
+  }
+  ```
+  #### Patient Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Patient not found"
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE Request Body
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      FETCH Patient FROM Database WHERE patient_id Matches
+
+      IF Patient Not Found THEN
+          RETURN 404 Error (Patient Not Found)
+
+      UPDATE Patient IN Database
+
+      RETURN 200 Success Response
+  ```
+}

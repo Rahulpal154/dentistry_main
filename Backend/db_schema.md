@@ -61,6 +61,7 @@
 | role_id | int | FK, NOT NULL | References role_master.role_id |
 | first_name | string | NOT NULL | |
 | last_name | string | NULL | |
+| gender | enum(male, female, prefer_not_to_say) | NULL | |
 | phone_number | string | NOT NULL | |
 | created_on | bigint | NOT NULL | |
 | updated_on | bigint | NOT NULL | |
@@ -96,6 +97,7 @@
 | patient_id | int | PK, AI | |
 | first_name | string | NOT NULL | |
 | last_name | string | NULL | |
+| gender | enum(male, female, prefer_not_to_say) | NULL | |
 | phone_number | string | NULL | NULL for patients under 18 |
 | dob | bigint | NULL | |
 | emergency_contact_name | string | NULL | |

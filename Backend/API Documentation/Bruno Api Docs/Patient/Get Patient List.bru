@@ -1,0 +1,92 @@
+meta {
+  name: Get Patient List
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/patients?search=&page=1&limit=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  search:
+  page: 1
+  limit: 50
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Patient List api Documentation
+  ## GET : {base_url}/backend/api/v1/patients
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API retrieves a paginated list of patients, sorted by most recently updated first.
+  - Supports fuzzy search on patient name and substring match on phone number.
+  - Returns 50 records per page.
+
+  ### Query Parameters:
+  | Parameter | Type | Required | Description |
+  |-----------|------|----------|-------------|
+  | search | string | optional | Fuzzy search on patient name; exact substring match on phone number |
+  | page | int | optional | Page number (default: 1) |
+  | limit | int | optional | Number of records per page (default: 50) |
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Patients fetched successfully",
+    "data": {
+      "total": 120,
+      "page": 1,
+      "limit": 50,
+      "patients": [
+        {
+          "patient_id": 101,
+          "first_name": "Sarah",
+          "gender":"male",
+          "last_name": "Mitchell", // optional
+          "phone_number": "+9198765 43210", // optional
+          "last_visit": 1748390400000 // optional — null if patient has no appointments
+        }
+      ]
+    }
+  }
+  ```
+
+  ## Logic
+  ```
+      READ search, page, limit FROM Query Params
+      SET limit = limit OR 50 (default)
+      SET offset = (page - 1) * limit
+
+      IF search IS PROVIDED THEN
+          FILTER patients WHERE:
+              name (first_name + ' ' + last_name) fuzzy matches search
+              OR phone_number contains search (substring match)
+
+      FETCH patients FROM Database
+          LEFT JOIN appointments ON appointments.patient_id = patients.patient_id
+          SELECT patient_id, first_name, last_name, phone_number, gender
+                 MAX(appointments.scheduled_start) AS last_visit
+          GROUP BY patient_id
+          ORDER BY date of last update on patient profile
+          LIMIT 50 OFFSET offset
+
+      FETCH total count of matching patients
+
+      RETURN 200 Success Response (patient list + pagination info)
+  ```
+}

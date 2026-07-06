@@ -1,0 +1,128 @@
+meta {
+  name: Get Appointments List
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/appointments?direction=AROUND&limit=100
+  body: none
+  auth: bearer
+}
+
+params:query {
+  direction: AROUND
+  limit: 100
+  ~cursor: {{next_cursor}}
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Appointments List api Documentation
+  ## GET : {base_url}/backend/api/v1/appointments
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - Returns a paginated list of appointments using bidirectional cursor-based pagination.
+  - The cursor is a Base64 encoded string of `start_time_iso8601,appointment_id` that marks the scroll position.
+  - If `cursor` is omitted, the server defaults to the current server time (used for initial load).
+
+  ### Query Parameters:
+  | Parameter | Type | Required | Description |
+  |-----------|------|----------|-------------|
+  | cursor | String | // optional | Base64 encoded `start_time_iso8601,appointment_id`. Defaults to current server time if omitted. |
+  | direction | Enum | // optional | `FORWARD` (scroll down), `BACKWARD` (scroll up), `AROUND` (initial load). Defaults to `AROUND`. |
+  | limit | Integer | // optional | Number of records to fetch. Default `50`. For `AROUND`, fetches `limit/2` before and `limit/2` after the cursor. |
+
+  ### Example Requests:
+  ```
+  Initial Load (Today):
+  GET {base_url}/backend/api/v1/appointments?direction=AROUND&limit=100
+
+  Scroll Down (Load Future):
+  GET {base_url}/backend/api/v1/appointments?direction=FORWARD&cursor={next_cursor}&limit=50
+
+  Scroll Up (Load Past):
+  GET {base_url}/backend/api/v1/appointments?direction=BACKWARD&cursor={prev_cursor}&limit=50
+  ```
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Appointments fetched successfully",
+    "data": {
+      "appointments": [
+        {
+          "appointment_id": 101,
+          "doctor_id": 1,
+          "doctor_name": "Ram",
+          "procedure_id": 1,
+          "procedure_name": "Invisalign fitting",
+          "patient_id": 1,
+          "patient_name": "Sita",
+          "appointment_date": 1672531200000,
+          "appointment_status_id": 1,
+          "appointment_status_name": "Completed"
+        }
+      ],
+      "next_cursor": "MjAyNS0wNi0yOVQxMDowMDowMFosMTAy", // null if no more future records
+      "prev_cursor": "MjAyNS0wNi0yOVQwOTowMDowMFosMTAw", // null if no more past records
+      "has_next": true,
+      "has_prev": false
+    }
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE direction (must be FORWARD, BACKWARD, or AROUND)
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      IF cursor is provided THEN
+          DECODE cursor to extract start_time and appointment_id
+      ELSE
+          SET start_time = current server time
+
+      IF direction = FORWARD THEN
+          FETCH appointments WHERE start_time >= cursor_time
+            ORDER BY start_time ASC, appointment_id ASC
+            LIMIT limit
+
+      IF direction = BACKWARD THEN
+          FETCH appointments WHERE start_time <= cursor_time
+            ORDER BY start_time DESC, appointment_id DESC
+            LIMIT limit
+          REVERSE result order before returning
+
+      IF direction = AROUND THEN
+          FETCH limit/2 appointments WHERE start_time >= cursor_time
+            ORDER BY start_time ASC, appointment_id ASC   (forward half)
+          FETCH limit/2 appointments WHERE start_time < cursor_time
+            ORDER BY start_time DESC, appointment_id DESC  (backward half)
+          MERGE and sort combined result by start_time ASC
+
+      SET next_cursor = Base64(last_record.start_time, last_record.appointment_id) if has forward records
+      SET prev_cursor = Base64(first_record.start_time, first_record.appointment_id) if has backward records
+
+      RETURN 200 Success Response
+  ```
+}

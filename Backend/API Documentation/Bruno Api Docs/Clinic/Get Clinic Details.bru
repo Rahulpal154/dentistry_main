@@ -1,0 +1,61 @@
+meta {
+  name: Get Clinic Details
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/clinics/{clinic_id}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Clinic Details api Documentation
+  ## GET : {base_url}/backend/api/v1/clinics/{clinic_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API retrieves details of a specific clinic based on clinic_id.
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Clinic fetched successfully",
+    "data": {
+      "clinic_id": 1,
+      "name": "Toothsome Dental",
+      "map_url": "https://maps.google.com/?q=...", // optional
+      "default_appointment_duration": 30
+    }
+  }
+  ```
+  #### Clinic Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Clinic not found"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Clinic FROM Database WHERE clinic_id Matches
+
+      IF Clinic Found THEN
+          RETURN 200 Success Response (Clinic Details)
+      ELSE
+          RETURN 404 Error (Clinic Not Found)
+  ```
+}

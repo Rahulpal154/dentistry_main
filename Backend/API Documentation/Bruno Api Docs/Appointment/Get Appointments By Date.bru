@@ -1,0 +1,88 @@
+meta {
+  name: Get Appointments By Date
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/appointments/by-date?date=1672531200000
+  body: none
+  auth: bearer
+}
+
+params:query {
+  date: 1672531200000
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Appointments By Date api Documentation
+  ## GET : {base_url}/backend/api/v1/appointments/by-date
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - Returns all appointments for a specific date, ordered by start time.
+
+  ### Query Parameters:
+  | Parameter | Type | Required | Description |
+  |-----------|------|----------|-------------|
+  | date | Integer | | Unix ms timestamp of the date to fetch appointments for. |
+
+  ### Example Request:
+  ```
+  GET {base_url}/backend/api/v1/appointments/by-date?date=1672531200000
+  ```
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Appointments fetched successfully",
+    "data": {
+      "appointments": [
+        {
+          "appointment_id": 101,
+          "doctor_id": 1,
+          "doctor_name": "Ram",
+          "procedure_id": 1,
+          "procedure_name": "Invisalign fitting",
+          "patient_id": 1,
+          "patient_name": "Sita",
+          "appointment_date": 1672531200000,
+          "appointment_status_id": 1,
+          "appointment_status_name": "Completed"
+        }
+      ]
+    }
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE date parameter is present
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      FETCH all appointments WHERE appointment_date = date
+        ORDER BY start_time ASC
+
+      RETURN 200 Success Response
+  ```
+}

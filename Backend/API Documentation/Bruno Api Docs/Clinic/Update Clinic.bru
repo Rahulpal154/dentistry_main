@@ -1,0 +1,86 @@
+meta {
+  name: Update Clinic
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{base_url}}/backend/api/v1/clinics/{clinic_id}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Toothsome Dental",
+    "map_url": "https://maps.google.com/?q=...",
+    "default_appointment_duration": 30
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Clinic Update api Documentation
+  ## PUT : {base_url}/backend/api/v1/clinics/{clinic_id}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API updates an existing clinic's details.
+
+  ### Request Body:
+  ```json
+  {
+    "name": "Toothsome Dental",
+    "map_url": "https://maps.google.com/?q=...", // optional
+    "default_appointment_duration": 30 //optional : by default backend takes 30
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Clinic updated successfully"
+  }
+  ```
+  #### Clinic Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Clinic not found"
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE Request Body
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      FETCH Clinic FROM Database WHERE clinic_id Matches
+
+      IF Clinic Not Found THEN
+          RETURN 404 Error (Clinic Not Found)
+
+      UPDATE Clinic IN Database
+
+      RETURN 200 Success Response
+  ```
+}

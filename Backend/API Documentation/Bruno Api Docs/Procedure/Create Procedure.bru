@@ -1,0 +1,75 @@
+meta {
+  name: Create Procedure
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/backend/api/v1/procedures
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Crown fitting",
+    "procedure_time": 20
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Procedure Creation api Documentation
+  ## POST : {base_url}/backend/api/v1/procedures
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API creates a new procedure.
+
+  ### Request Body:
+  ```json
+  {
+    "name": "Crown fitting",
+    "procedure_time": 20 // optional — if null, clinic's default_appointment_duration is used
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (201):
+  ```json
+  {
+    "status": 1,
+    "message": "Procedure created successfully",
+    "data": {
+      "procedure_id": 1
+    }
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE Request Body (name is required)
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      INSERT Procedure INTO Database
+
+      RETURN 201 Success Response (procedure_id)
+  ```
+}

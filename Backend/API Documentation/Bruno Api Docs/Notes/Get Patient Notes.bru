@@ -1,0 +1,99 @@
+meta {
+  name: Get Patient Notes
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/patients/{patient_id}/notes
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Patient Notes api Documentation
+  ## GET : {base_url}/backend/api/v1/patients/{patient_id}/notes
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API retrieves the full notes thread for a patient, ordered oldest to newest (chat order).
+  - Excludes soft-deleted notes (`is_deleted = true`).
+  - Each note includes the sender name for display above the bubble. For system notes, sender name is the clinic name (e.g. "Toothsome").
+
+  ### Response Body:
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Notes fetched successfully",
+    "data": {
+      "notes": [
+        {
+          "note_id": 1,
+          "source": "system",
+          "note_type": "text",
+          "sender_name": "Toothsome",
+          "description": "Appointment scheduled for 10-June-2026.", // optional — present when note_type = text
+          "image_url": null, // optional — present when note_type = image
+          "voice_note_url": null, // optional — present when note_type = voice
+          "created_on": 1749556620000
+        },
+        {
+          "note_id": 2,
+          "source": "staff",
+          "note_type": "text",
+          "sender_name": "Dr. Amandeep Dhiillon",
+          "description": "Patient complains of sensitivity in upper left molar. Recommended sensitivity toothpaste.",
+          "image_url": null,
+          "voice_note_url": null,
+          "created_on": 1749556620000
+        },
+        {
+          "note_id": 3,
+          "source": "staff",
+          "note_type": "image",
+          "sender_name": "Dr. Amandeep Dhiillon",
+          "description": null,
+          "image_url": "https://storage.example.com/xray-123.jpg",
+          "voice_note_url": null,
+          "created_on": 1749556620000
+        }
+      ]
+    }
+  }
+  ```
+  #### Patient Not Found (404):
+  ```json
+  {
+    "status": 0,
+    "message": "Patient not found"
+  }
+  ```
+
+  ## Logic
+  ```
+      FETCH Patient FROM Database WHERE patient_id Matches
+
+      IF Patient Not Found THEN
+          RETURN 404 Error (Patient Not Found)
+
+      FETCH all Notes FROM Database
+        WHERE patient_id Matches AND is_deleted = false
+        ORDER BY created_on ASC
+
+      FOR EACH note:
+          IF source = system THEN sender_name = clinic name
+          IF source = staff  THEN sender_name = staff first_name + last_name
+
+      RETURN 200 Success Response (Notes List)
+  ```
+}

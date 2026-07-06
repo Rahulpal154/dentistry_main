@@ -1,0 +1,81 @@
+meta {
+  name: Create Appointment
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/backend/api/v1/appointments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "doctor_id": 1,
+    "procedure_id": 1,
+    "patient_id": 1,
+    "appointment_date": 1672531200000
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Appointment Creation api Documentation
+  ## POST : {base_url}/backend/api/v1/appointments
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API creates a new appointment.
+
+  ### Request Body:
+  ```json
+  {
+    "doctor_id": 1,
+    "procedure_id": 1,
+    "patient_id": 1,
+    "appointment_date": 1672531200000
+  }
+  ```
+
+  ### Response Body:
+  #### Success Response (201):
+  ```json
+  {
+    "status": 1,
+    "message": "Appointment created successfully",
+    "data": {
+      "appointment_id": 101
+    }
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Validation error message"
+  }
+  ```
+
+  ## Logic
+  ```
+      VALIDATE Request Body
+
+      IF Validation Fails THEN
+          RETURN 400 Error (Validation Error)
+
+      INSERT Appointment INTO Database
+        WITH notif_24h_sent = false
+        WITH notif_2h_sent = false
+
+      RETURN 201 Success Response (appointment_id)
+  ```
+}
