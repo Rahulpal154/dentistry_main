@@ -7,7 +7,8 @@ This use case describes the patient communication screen. The application does n
 - Mockup (Recording): <img src="../mock-assets/patient-communications-screen/patient-communication-voice-recording-state.png" width=15 height=15 > Patient Communication Voice Recording State Mockup: [patient-communication-voice-recording-state.png](../mock-assets/patient-communications-screen/patient-communication-voice-recording-state.png)
 - 🗂️ Specification: [Specification Link](#)
 - ◀️ Prior step: [Patient List View](./patient-list-view.md)
-- ▶️ Next step: [](#)
+- ▶️ Next step: [Appointment List View](./appointment-list-view.md)
+- ▶️ Next step: [Appointment Creation and Update](./appointment-create-edit.md)
 
 ## 👥 User roles
 | Role | Description |
@@ -29,7 +30,7 @@ This use case describes the patient communication screen. The application does n
 | 1.6 | Upload an image. | The system displays the uploaded image as a thumbnail preview in the message thread. |
 | 1.7 | Click on an uploaded image thumbnail in the message thread. | The system expands the image to a full-screen view. |
 | 1.8 | Click on the mic icon in the text entry bar. | The system starts recording audio and changes the screen to the **Voice Recording State**. |
-| 1.9 | Click on the calendar icon in the top navigation bar. | The system opens the appointment creation form from the bottom sheet. |
+| 1.9 | Click on the calendar icon in the top navigation bar. | The system navigates the user to the **New Appointment** screen (refer to [Appointment Creation and Update](./appointment-create-edit.md)). |
 | 1.10 | Click on the patient name in the top bar view. | The system opens the patient's personal details from the bottom sheet. |
 | 1.11 | Click on the call icon in the top bar view. | The system copies the displayed phone number of the patient (or guardian if under 18) to the system clipboard. |
 | 1.12 | Long-press a doctor comment (blue chat bubble). | The system displays a context menu with **Edit**, **Delete**, and **Share** options. |
