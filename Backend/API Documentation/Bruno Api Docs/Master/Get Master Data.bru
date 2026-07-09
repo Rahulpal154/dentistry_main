@@ -1,0 +1,74 @@
+meta {
+  name: Get Master Data
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/backend/api/v1/master/role
+  body: none
+  auth: none
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  # Master Data api Documentation
+  ## GET : {base_url}/backend/api/v1/master/{type}
+
+  > **Note:** All fields are mandatory unless marked `// optional`. please send null when a field has no value
+
+  ### Description:
+  - This API returns the list of values for a whitelisted master/seeder table.
+  - `type` must be one of the keys whitelisted in `utils/masterConfig.js` — currently `role`, `relationship`, `appointmentStatus`.
+  - No auth required.
+
+  ### Path Parameters:
+  | Parameter | Type | Required | Description |
+  |-----------|------|----------|-------------|
+  | type | string | required | Master table to fetch; one of `role`, `relationship`, `appointmentStatus` |
+
+  ### Response Body:
+  > Illustrative shape for `type=role`; exact field names depend on the underlying master table's columns for the given `type`.
+
+  #### Success Response (200):
+  ```json
+  {
+    "status": 1,
+    "message": "Master data fetched successfully",
+    "data": [
+      {
+        "id": 1,
+        "name": "Admin"
+      },
+      {
+        "id": 2,
+        "name": "Doctor"
+      }
+    ]
+  }
+  ```
+  #### Validation Error (400):
+  ```json
+  {
+    "status": 0,
+    "message": "Invalid master type"
+  }
+  ```
+
+  ## Logic
+  ```
+      READ type FROM Path Param
+
+      IF type NOT IN whitelisted keys (utils/masterConfig.js) THEN
+          RETURN 400 Error (Invalid master type)
+
+      LOOKUP table/model config FOR type
+
+      FETCH all rows FROM the corresponding master/seeder table
+
+      RETURN 200 Success Response (list of {id, name} values)
+  ```
+}

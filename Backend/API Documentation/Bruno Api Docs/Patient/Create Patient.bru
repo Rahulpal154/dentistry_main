@@ -45,12 +45,12 @@ docs {
   {
     "first_name": "John",
     "last_name": "Doe", // optional
-    "phone_number": "+91212345678", // optional if patient age < 18
-    "dob": 1672531200000,
-    "gender":"male",
-    "emergency_contact_name": "Ram", // optional
-    "emergency_contact_phone_number": "+91352353252", // optional
-    "emergency_contact_relationship_id": 2 // optional
+    "phone_number": "+91212345678", // required unless patient age < 18 (based on dob)
+    "dob": 1672531200000, // cannot be in the future
+    "gender":"male", 
+    "emergency_contact_name": "Ram", // required if patient age < 18 (based on dob), else optional
+    "emergency_contact_phone_number": "+91352353252", // required if patient age < 18 (based on dob), else optional
+    "emergency_contact_relationship_id": 2 // required if patient age < 18 (based on dob), else optional; references relationship_master.relationship_id, restricted to Parent/Guardian/Other when minor
   }
   ```
 

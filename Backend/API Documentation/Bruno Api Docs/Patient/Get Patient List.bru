@@ -59,6 +59,8 @@ docs {
           "gender":"male",
           "last_name": "Mitchell", // optional
           "phone_number": "+9198765 43210", // optional
+          "emergency_contact_phone_number": "+919812345678", // optional; also matched by the search query param
+          "created_on": 1735689600000, // registration date, for display when last_visit is null
           "last_visit": 1748390400000 // optional — null if patient has no appointments
         }
       ]
@@ -76,10 +78,12 @@ docs {
           FILTER patients WHERE:
               name (first_name + ' ' + last_name) fuzzy matches search
               OR phone_number contains search (substring match)
+              OR emergency_contact_phone_number contains search (substring match)
 
       FETCH patients FROM Database
           LEFT JOIN appointments ON appointments.patient_id = patients.patient_id
-          SELECT patient_id, first_name, last_name, phone_number, gender
+          SELECT patient_id, first_name, last_name, phone_number, gender,
+                 emergency_contact_phone_number, created_on,
                  MAX(appointments.scheduled_start) AS last_visit
           GROUP BY patient_id
           ORDER BY date of last update on patient profile
